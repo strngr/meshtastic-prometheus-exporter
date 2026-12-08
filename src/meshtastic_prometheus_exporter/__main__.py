@@ -346,15 +346,20 @@ def check_and_save_nodedb(iface, cache):
             f"NodeDB is available, saving metadata in cache for {len(iface.nodes.values())} nodes"
         )
         for n in iface.nodes.values():
-            save_node_metadata_in_cache(
-                cache,
-                n["num"],
-                {
-                    "longName": n["user"]["longName"],
-                    "shortName": n["user"]["shortName"],
-                    "hwModel": n["user"]["hwModel"],
-                },
-            )
+            try:
+                save_node_metadata_in_cache(
+                    cache,
+                    n["num"],
+                    {
+                        "longName": n["user"]["longName"],
+                        "shortName": n["user"]["shortName"],
+                        "hwModel": n["user"].get("hwModel", "unknown"),
+                    },
+                )
+            except KeyError as e:
+                logger.error(
+                    f"Node does not have expected key. Error: {e}, Node: {n}"
+                )
     else:
         logger.warning(
             "Device NodeDB is empty or not available. NodeInfo packets are not sent often, so populating local NodeDB (stored in memory) may take from several hours to several days or more."
