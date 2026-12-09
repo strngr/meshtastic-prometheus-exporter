@@ -90,7 +90,7 @@ config = {
     "mqtt_password": os.environ.get("MQTT_PASSWORD"),
     "mqtt_topic": os.environ.get("MQTT_TOPIC", "msh/EU_433/#"),
     "prometheus_server_addr": os.environ.get("PROMETHEUS_SERVER_ADDR", "0.0.0.0"),
-    "prometheus_server_port": os.environ.get("PROMETHEUS_SERVER_PORT", 9464),
+    "prometheus_server_port": int(os.environ.get("PROMETHEUS_SERVER_PORT", 9464)),
     "log_level": os.environ.get("LOG_LEVEL", "INFO"),
     "log_color": os.environ.get("LOG_COLOR", True),
     "flood_expire_time": int(os.environ.get("FLOOD_EXPIRE_TIME", 10 * 60)),
@@ -102,6 +102,7 @@ config = {
     "tcp_reconnect_enabled": os.environ.get("TCP_RECONNECT_ENABLED", "1"),
     "tcp_reconnect_delay": int(os.environ.get("TCP_RECONNECT_DELAY", 5)),
     "tcp_max_retries": int(os.environ.get("TCP_MAX_RETRIES", 0)),  # 0 = infinite
+    "ignore_from_unknown": os.environ.get("IGNORE_FROM_UNKNOWN", True).lower() in ("true", "1", "yes"),
 }
 
 logger = logging.getLogger("meshtastic_prometheus_exporter")
@@ -256,7 +257,7 @@ def on_meshtastic_mesh_packet(packet):
             != "unknown"
         )
 
-        if not known_source:
+        if config.get("ignore_from_unknown") and not known_source:
             logger.info(
                 f"NodeInfo is now yet known for Node {source}, ignoring the packet {packet['id']}"
             )
